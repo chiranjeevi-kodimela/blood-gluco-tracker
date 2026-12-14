@@ -1,8 +1,9 @@
+import dotenv from "dotenv";
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
 import errorMiddleware from "./src/middleware/errorMiddleware.js";
 import notFoundMiddleware from "./src/middleware/notFoundMiddleware.js";
+import prisma from "./src/config/prisma.js";
 
 dotenv.config();
 
@@ -13,15 +14,30 @@ app.use(express.json());
 
 app.get("/", (req,res) => {
     res.json({
-        message: "Blood Glucode Tracker API is running",
+        message: "Blood Glucose Tracker API is running",
     });
 });
 
-app.get("/api/health", (req,res) => {
-    res.status(200).json({
-        status: "OK",
-        message: "Server is healthy",
-    });
+app.get("/api/health", async (req, res) => {
+    try{
+        await prisma.$queryRaw`SELECT 1`;
+
+        res.status(200).json({
+            success: true,
+            status: "OK",
+            message: "Server and database are healthy",
+            database: "connected",
+        });
+    } catch(error) {
+        console.error("Database health check failed:", error.message);
+
+        res.status(503).json({
+            success: false,
+            status: "ERROR",
+            message: "Database connection failed",
+            database: "disconnected"
+        });
+    }
 });
 
 app.use(notFoundMiddleware);
