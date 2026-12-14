@@ -5,6 +5,7 @@ import errorMiddleware from "./src/middleware/errorMiddleware.js";
 import notFoundMiddleware from "./src/middleware/notFoundMiddleware.js";
 import prisma from "./src/config/prisma.js";
 import authRoutes from "./src/routes/authRoutes.js";
+import readingRoutes from "./src/routes/readingRoutes.js";
 
 dotenv.config();
 
@@ -42,6 +43,7 @@ app.get("/api/health", async (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/readings", readingRoutes);
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
