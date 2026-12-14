@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import errorMiddleware from "./src/middleware/errorMiddleware.js";
+import notFoundMiddleware from "./src/middleware/notFoundMiddleware.js";
 
 dotenv.config();
 
@@ -21,6 +23,9 @@ app.get("/api/health", (req,res) => {
         message: "Server is healthy",
     });
 });
+
+app.use(notFoundMiddleware);
+app.use(errorMiddleware);
 
 const PORT = process.env.PORT || 5000;
 
