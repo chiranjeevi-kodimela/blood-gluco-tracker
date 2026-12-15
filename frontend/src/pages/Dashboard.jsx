@@ -134,6 +134,11 @@ const Dashboard = () => {
                         <Droplets size={19} />
                         <span>Readings</span>
                     </Link>
+
+                    <Link to="/reports" className="nav-item">
+                        <Activity size={19} />
+                        <span>Reports</span>
+                    </Link>
                 </nav>
 
                 <div className="sidebar-bottom">
