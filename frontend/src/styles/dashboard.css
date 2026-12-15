@@ -621,6 +621,15 @@
   }
 }
 
+.dashboard-nav .nav-item {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dashboard-nav .nav-item:not(.nav-item-active):hover {
+  color: white;
+  background: rgba(147, 119, 232, 0.12);
+}
 @media (max-width: 430px) {
   .welcome-icon {
     display: none;

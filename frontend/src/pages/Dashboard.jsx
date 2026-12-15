@@ -1,6 +1,6 @@
 
 import { useCallback, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
     Activity,
     ArrowDownRight,
@@ -125,10 +125,15 @@ const Dashboard = () => {
                 <div className="sidebar-section-label">WORKSPACE</div>
 
                 <nav className="dashboard-nav">
-                    <div className="nav-item nav-item-active">
+                    <Link to="/dashboard" className="nav-item nav-item-active">
                         <Activity size={19} />
                         <span>Dashboard</span>
-                    </div>
+                    </Link>
+
+                    <Link to="/readings" className="nav-item">
+                        <Droplets size={19} />
+                        <span>Readings</span>
+                    </Link>
                 </nav>
 
                 <div className="sidebar-bottom">
