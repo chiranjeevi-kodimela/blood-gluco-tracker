@@ -3,7 +3,7 @@ import {
     useEffect,
     useState,
 } from "react";
-import {AuthContext} from "./authContext";
+import {AuthContext} from "./auth-context";
 import api from "../services/api";
 
 const AuthProvider=({children}) => {

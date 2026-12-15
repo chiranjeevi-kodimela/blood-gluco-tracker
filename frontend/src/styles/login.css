@@ -1,0 +1,25 @@
+/* Login page shares the authentication design system. */
+@import "./register.css";
+
+.login-page .auth-showcase {
+  background:
+    radial-gradient(
+      ellipse at 85% 80%,
+      rgba(118, 86, 216, 0.34),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 10% 15%,
+      rgba(241, 162, 143, 0.18),
+      transparent 34%
+    ),
+    #302448;
+}
+
+.login-page .showcase-content h1 span {
+  color: #b9a4ff;
+}
+
+.login-page .auth-submit {
+  background: linear-gradient(110deg, #6041c0, #7656d8);
+}

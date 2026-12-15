@@ -1,9 +1,15 @@
 import {Navigate, Route, Routes} from "react-router-dom";
 import {useAuth} from "./context/useAuth";
 import ProtectedRoute  from "./components/ProtectedRoute";
-const LoginPlaceholder=()=> <h1>LoginPage coming next</h1>;
-const RegisterPlaceholder=()=> <h1>Registration page coming next</h1>;
-const DashboardPlaceholder=()=> <h1>Dashboard page coming next</h1>;
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+
+const DashboardPlaceholder=()=> ( 
+  <main style={{ padding: "40px", color: "#302448" }}>
+        <h1>Dashboard coming next</h1>
+        <p>Your authentication is working.</p>
+    </main>
+);
 
 const HomeRedirect=()=> {
   const{isAuthenticated, loading} = useAuth();
@@ -22,8 +28,8 @@ const App = () => {
     <Routes>
       <Route path="/" element={<HomeRedirect />} />
 
-      <Route path="/login" element={<LoginPlaceholder />} />
-      <Route path="/register" element={<RegisterPlaceholder /> } />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register /> } />
 
       <Route element={<ProtectedRoute />} >
       <Route path="/dashboard" element={<DashboardPlaceholder />} />
