@@ -3,13 +3,7 @@ import {useAuth} from "./context/useAuth";
 import ProtectedRoute  from "./components/ProtectedRoute";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-
-const DashboardPlaceholder=()=> ( 
-  <main style={{ padding: "40px", color: "#302448" }}>
-        <h1>Dashboard coming next</h1>
-        <p>Your authentication is working.</p>
-    </main>
-);
+import Dashboard from "./pages/Dashboard";
 
 const HomeRedirect=()=> {
   const{isAuthenticated, loading} = useAuth();
@@ -32,7 +26,7 @@ const App = () => {
       <Route path="/register" element={<Register /> } />
 
       <Route element={<ProtectedRoute />} >
-      <Route path="/dashboard" element={<DashboardPlaceholder />} />
+      <Route path="/dashboard" element={<Dashboard />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
