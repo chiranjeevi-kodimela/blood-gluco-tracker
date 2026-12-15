@@ -22,7 +22,7 @@ const calculateStatistics = (readings) => {
         count: readings.length,
         highest: Math.max(...values),
         lowest: Math.min(...values),
-        average: Number((total /readings.length).toFixed(2)),
+        average: Number((total /readings.length).toFixed(1)),
     };
 };
 

@@ -106,7 +106,7 @@ export const getReadings = async (req, res, next) => {
             where.date={};
 
             if(from) {
-                where.date.gte=new Date(`${from}T00:00:00.000Z}`);
+                where.date.gte=new Date(`${from}T00:00:00.000Z`);
             }
             if(to) {
                 where.date.lte=new Date(`${to}T00:00:00.000Z`);

@@ -24,7 +24,7 @@ export const registerUser = async (req, res, next) => {
         const trimmedName=name.trim();
         const normalizedEmail=email.trim().toLowerCase();
 
-        if(trimmedName.lenght<2) {
+        if(trimmedName.length<2) {
             return res.status(400).json({
                 success: false,
                 message: "Name must be at least 2 characters long",
@@ -46,10 +46,6 @@ export const registerUser = async (req, res, next) => {
                 message: "password must be 8 characters long",
             });
         }
-
-        const existingUser = await prisma.user.findUnique({
-            where: { email: normalizedEmail},
-        });
 
         const hashedPassword=await bcrypt.hash(password, 12);
 
