@@ -41,6 +41,12 @@ describe("Authentication API", () => {
         expect(response.body.token).toBeDefined();
         expect(response.body.user.email).toBe(userData.email);
         expect(response.body.user.password).toBeUndefined();
+
+        const storedUser = await prisma.user.findUnique({
+            where: {email: userData.email},
+        });
+        expect(storedUser.password).not.toBe(userData.password);
+        expect(storedUser.password).toMatch(/^\$2[aby]\$/);
     });
 
     it("should reject registration with an already registered email", async () => {

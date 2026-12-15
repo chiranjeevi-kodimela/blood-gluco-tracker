@@ -33,7 +33,7 @@ const Register= () => {
         setError("");
 
         if(formData.name.trim().length < 2) {
-            setError("Name must be at least 2 characters lond.");
+            setError("Name must be at least 2 characters long.");
             return;
         }
 
@@ -53,7 +53,7 @@ const Register= () => {
             navigate("/dashboard", {replace: true});
         } catch (error) {
             setError(
-                error.response?.data?.message || "Unable to create your acccount. Please try again later."
+                error.response?.data?.message || "Unable to create your account. Please try again later."
             );
         } finally {
             setSubmitting(false);
@@ -68,16 +68,16 @@ const Register= () => {
 
     return (
         <main className="auth-page register-page">
-            <section classname="auth-showcase">
+            <section className="auth-showcase">
                 <div className="showcase-top">
                     <div className="brand-lockup">
-                        <div className="brsnd-icon">
+                        <div className="brand-icon">
                             <Activity size={23} />
                         </div>
                         <span>sweety</span>
                     </div>
 
-                    <span classname="showcase-tag">
+                    <span className="showcase-tag">
                         YOUR HEALTH COMPANION
                     </span>
                 </div>
@@ -94,7 +94,7 @@ const Register= () => {
                     </h1>
 
                     <p>
-                        Keep track of yoor glucose readings, discover patterns, and make every health decision with more confidence.
+                        Keep track of your glucose readings, discover patterns, and make every health decision with more confidence.
                     </p>
 
                     <div className="showcase-note">
@@ -117,22 +117,22 @@ const Register= () => {
             </section>
 
             <section className="auth-form-section">
-                <div classname="auth-form-wrapper">
-                    <div classname="mobile-brand">
+                <div className="auth-form-wrapper">
+                    <div className="mobile-brand">
                         <Activity size={21} />
                         <span>sweety</span>
                     </div>
 
-                    <div classname="form-heading">
+                    <div className="form-heading">
                         <span className="form-kicker">GET STARTED</span>
                         <h2>Create your account</h2>
                         <p>
-                            Start building a clearer picture of your glucode health.
+                            Start building a clearer picture of your glucose health.
                         </p>
                     </div>
 
-                    <form onSubmit={handleSubmit} classname="auth-form">
-                        <div classname="form-field">
+                    <form onSubmit={handleSubmit} className="auth-form">
+                        <div className="form-field">
                             <label htmlFor="name">Full name</label>
                             <input 
                                 id="name"
@@ -163,7 +163,7 @@ const Register= () => {
                         </div>
 
                         <div className="form-field">
-                            <label htmlFor="password">Pawssword</label>
+                            <label htmlFor="password">Password</label>
 
                             <div className="password-input-wrapper">
                                 <input 
@@ -201,10 +201,10 @@ const Register= () => {
 
                         <button 
                             type="submit"
-                            classname="auth-submit"
+                            className="auth-submit"
                             disabled={submitting}
                         >
-                            {submitting ? "Creating account.." : "Create account"}
+                            {submitting ? "Creating account..." : "Create account"}
                             {!submitting && <ArrowRight size={19} />}
                         </button>
                     </form>
@@ -214,7 +214,7 @@ const Register= () => {
                         <Link to="/login">Sign in</Link>
                     </p>
 
-                    <p classname="auth-privacy">
+                    <p className="auth-privacy">
                         Your account is private. Your readings belong to you.
                     </p>
                 </div>

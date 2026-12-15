@@ -74,7 +74,7 @@ function Reports() {
     const [selectedDate, setSelectedDate] = useState(getLocalDate());
     const [report, setReport] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [refreshing, setRefreshing] = useState(false);
+    const [refreshKey, setRefreshKey] = useState(0);
     const [error, setError] = useState("");
 
     useEffect(() => {
@@ -101,7 +101,6 @@ function Reports() {
             } finally {
                 if (isActive) {
                     setLoading(false);
-                    setRefreshing(false);
                 }
             }
         };
@@ -111,36 +110,13 @@ function Reports() {
         return () => {
             isActive = false;
         };
-    }, [reportType, selectedDate]);
+    }, [reportType, selectedDate, refreshKey]);
 
     const handleRefresh = () => {
-        setRefreshing(true);
         setLoading(true);
-
-        // Changing this state triggers the report effect.
         setReport(null);
         setError("");
-        loadLatestReport();
-    };
-
-    const loadLatestReport = async () => {
-        try {
-            const response = await api.get(`/reports/${reportType}`, {
-                params: { date: selectedDate },
-            });
-
-            setReport(response.data);
-            setError("");
-        } catch (err) {
-            setReport(null);
-            setError(
-                err.response?.data?.message ||
-                "Unable to load this report. Please try again."
-            );
-        } finally {
-            setLoading(false);
-            setRefreshing(false);
-        }
+        setRefreshKey((key) => key + 1);
     };
 
     const statistics = report?.statistics || {
@@ -159,7 +135,7 @@ function Reports() {
                     <span className="reports-brand-icon">
                         <Droplets size={21} />
                     </span>
-                    <span>GlucoTrack</span>
+                    <span>Sweety</span>
                 </Link>
 
                 <nav className="reports-header-nav">
@@ -184,11 +160,11 @@ function Reports() {
                         type="button"
                         className="reports-refresh"
                         onClick={handleRefresh}
-                        disabled={loading || refreshing}
+                        disabled={loading}
                     >
                         <RefreshCw
                             size={17}
-                            className={refreshing ? "reports-spinning" : ""}
+                            className={loading ? "reports-spinning" : ""}
                         />
                         Refresh
                     </button>

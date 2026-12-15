@@ -61,60 +61,43 @@ const Readings = () => {
         value: "",
     });
 
-    const fetchReadings = useCallback(async () => {
+    const fetchReadings = useCallback(async (signal) => {
         try {
             const response = await api.get("/readings", {
                 params: { date: selectedDate },
+                signal,
             });
 
-            setReadings(response.data.readings || []);
-            setError("");
+            if (!signal?.aborted) {
+                setReadings(response.data.readings || []);
+                setError("");
+            }
         } catch (err) {
-            setError(
-                err.response?.data?.message ||
-                "Unable to load readings. Please try again."
-            );
+            if (!signal?.aborted) {
+                setError(
+                    err.response?.data?.message ||
+                    "Unable to load readings. Please try again."
+                );
+            }
         } finally {
-            setLoading(false);
+            if (!signal?.aborted) {
+                setLoading(false);
+            }
         }
     }, [selectedDate]);
 
     useEffect(() => {
-        let isActive = true;
-
+        const controller = new AbortController();
         const loadReadings = async () => {
-            try {
-                const response = await api.get("/readings", {
-                    params: { date: selectedDate },
-                });
-
-                if (isActive) {
-                    setReadings(response.data.readings || []);
-                    setError("");
-                }
-            } catch (err) {
-                if (isActive) {
-                    setError(
-                        err.response?.data?.message ||
-                        "Unable to load readings. Please try again."
-                    );
-                }
-            } finally {
-                if (isActive) {
-                    setLoading(false);
-                }
-            }
+            await fetchReadings(controller.signal);
         };
-
         loadReadings();
-
-        return () => {
-            isActive = false;
-        };
-    }, [selectedDate]);
+        return () => controller.abort();
+    }, [fetchReadings]);
 
     const handleDateChange = (event) => {
         setSelectedDate(event.target.value);
+        setLoading(true);
         setSuccess("");
         setError("");
     };
@@ -153,6 +136,11 @@ const Readings = () => {
 
         if (!Number.isInteger(numericValue) || numericValue < 40 || numericValue > 600) {
             setError("Value must be between 40 and 600 mg/dl.");
+            return;
+        }
+
+        if (form.date > getLocalDate()) {
+            setError("Date cannot be in the future.");
             return;
         }
 
@@ -236,8 +224,6 @@ const Readings = () => {
         fetchReadings();
     };
 
-    const isFutureDate = selectedDate > getLocalDate();
-
     return (
         <div className="readings-page">
             <header className="readings-header">
@@ -245,7 +231,7 @@ const Readings = () => {
                     <div className="readings-brand-icon">
                         <Droplets size={22} />
                     </div>
-                    <span>gluco<span>track</span></span>
+                    <span>swee<span>ty</span></span>
                 </div>
 
                 <Link to="/dashboard" className="back-dashboard">
@@ -294,7 +280,6 @@ const Readings = () => {
                                     type="date"
                                     name="date"
                                     value={form.date}
-                                    max={getLocalDate()}
                                     onChange={handleFormChange}
                                     required
                                 />
@@ -330,13 +315,10 @@ const Readings = () => {
                                         id="reading-value"
                                         type="number"
                                         name="value"
-                                        min="40"
-                                        max="600"
-                                        step="1"
+                                        step="any"
                                         placeholder="e.g. 110"
                                         value={form.value}
                                         onChange={handleFormChange}
-                                        required
                                     />
                                     <span>mg/dL</span>
                                 </div>
@@ -371,7 +353,7 @@ const Readings = () => {
                             <button
                                 type="submit"
                                 className="save-reading-button"
-                                disabled={saving || isFutureDate}
+                                disabled={saving}
                             >
                                 {saving ? "Saving..." : editingId ? "Update reading" : "Save reading"}
                             </button>

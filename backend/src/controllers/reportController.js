@@ -26,7 +26,7 @@ const calculateStatistics = (readings) => {
     };
 };
 
-const generateReport=async (req,res, startDate, endDate, reportType) => {
+const generateReport=async (req,res, next, startDate, endDate, reportType) => {
     try{
         const readings = await prisma.reading.findMany({
             where: {
@@ -55,11 +55,7 @@ const generateReport=async (req,res, startDate, endDate, reportType) => {
             readings,
         });
     }catch(error) {
-        console.log("Report generation failed:" , error.message);
-        return res.status(500).json({
-            success: false,
-            message: "Failed to generate report",
-        });
+        next(error);
     }
 };
 
@@ -74,7 +70,7 @@ const validateReportDate=(date) => {
     return true;
 };
 
-export const getDailyReport = async(req,res) => {
+export const getDailyReport = async(req,res,next) => {
     const {date} = req.query;
 
     if(!validateReportDate(date)) {
@@ -83,10 +79,10 @@ export const getDailyReport = async(req,res) => {
             message: "Please provide a valid date that is not in the future",
         });
     }
-    return generateReport(req, res, date, date, "DAILY");
+    return generateReport(req, res, next, date, date, "DAILY");
 };
 
-export const getMonthToDateReport=async (req, res) => {
+export const getMonthToDateReport=async (req, res, next) => {
     const {date} = req.query;
     
     if(!validateReportDate(date)) {
@@ -106,10 +102,10 @@ export const getMonthToDateReport=async (req, res) => {
         )
     ).toISOString().slice(0, 10);
 
-    return generateReport(req, res, startDate, date, "MONTH_TO_DATE");
+    return generateReport(req, res, next, startDate, date, "MONTH_TO_DATE");
 };
 
-export const getMonthlyReport=async (req, res) => {
+export const getMonthlyReport=async (req, res, next) => {
     const {date}=req.query;
 
     if(!validateReportDate(date)) {
@@ -132,5 +128,5 @@ export const getMonthlyReport=async (req, res) => {
         Date.UTC(year, month, 0)
     ).toISOString().slice(0, 10);
 
-    return generateReport(req, res, startDate, endDate, "MONTHLY");
+    return generateReport(req, res, next, startDate, endDate, "MONTHLY");
 };

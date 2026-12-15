@@ -1,5 +1,5 @@
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
     Activity,
@@ -68,6 +68,13 @@ const Dashboard = () => {
         }
     }, [today]);
 
+    useEffect(() => {
+        const loadReport = async () => {
+            await fetchReport();
+        };
+        loadReport();
+    }, [fetchReport]);
+
     const refreshReport = () => {
         setLoading(true);
         fetchReport();
@@ -119,7 +126,7 @@ const Dashboard = () => {
                     <div className="dashboard-brand-icon">
                         <Droplets size={23} />
                     </div>
-                    <span>gluco<span>track</span></span>
+                    <span>swee<span>ty</span></span>
                 </div>
 
                 <div className="sidebar-section-label">WORKSPACE</div>
@@ -319,7 +326,7 @@ const Dashboard = () => {
                 </section>
 
                 <footer className="dashboard-footer">
-                    <span>GlucoTrack</span>
+                    <span>swee<span>ty</span></span>
                     <span>Track consistently. Understand better.</span>
                 </footer>
             </main>

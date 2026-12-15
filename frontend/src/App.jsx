@@ -14,9 +14,7 @@ const HomeRedirect = () => {
     return <p>Loading application...</p>;
   }
 
-  return (
-    <Navigate to={isAuthenticated ? "/dashboard" : "/login "} replace />
-  );
+  return <Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />;
 };
 
 const App = () => {

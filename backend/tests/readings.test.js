@@ -74,6 +74,20 @@ describe("Glucose Readings API", () => {
 
     expect(response.status).toBe(400);
     expect(response.body.success).toBe(false);
+    expect(response.body.message).toBe(
+      "Value must be between 40 and 600 mg/dl."
+    );
+  });
+
+  it("should require a glucose value", async () => {
+    const { token } = await createAuthenticatedUser();
+
+    const response = await createReading(token, {
+      value: "",
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("Please enter a glucose value.");
   });
 
   it("should reject a glucose value above 600", async () => {
@@ -125,6 +139,9 @@ describe("Glucose Readings API", () => {
 
     expect(secondResponse.status).toBe(409);
     expect(secondResponse.body.success).toBe(false);
+    expect(secondResponse.body.message).toBe(
+      "You already have a Morning reading for this date."
+    );
   });
 
   it("should allow at most four different reading slots per day", async () => {
@@ -142,7 +159,8 @@ describe("Glucose Readings API", () => {
       value: 150,
     });
 
-    expect(response.status).toBe(409);
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("You can add only 4 readings per day.");
 
     const readingsResponse = await request(app)
       .get("/api/readings")

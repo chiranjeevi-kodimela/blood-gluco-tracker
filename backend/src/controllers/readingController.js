@@ -7,14 +7,37 @@ import {
     isValidSlot,
 } from "../utils/readingValidation.js";
 
-export const createReading = async (req, res, next) => {
-    try {
-        const { date, slot, value} = req.body;
+const SLOT_LABELS = {
+    MORNING: "Morning",
+    AFTER_BREAKFAST: "After breakfast",
+    AFTER_LUNCH: "After lunch",
+    AFTER_DINNER: "After dinner",
+};
 
-            if(!date || !slot || value === undefined) {
+const duplicateReadingMessage = (slot) => {
+    const label = SLOT_LABELS[slot];
+    const article = label?.startsWith("After") ? "an" : "a";
+
+    return label
+        ? `You already have ${article} ${label} reading for this date.`
+        : "A reading already exists for this date and slot.";
+};
+
+export const createReading = async (req, res, next) => {
+    const { date, slot, value} = req.body;
+
+    try {
+            if(!date || !slot) {
                 return res.status(400).json({
                     success: false,
-                    message: "Date, slot, value are required",
+                    message: "Date and slot are required.",
+                });
+            }
+
+            if(value === undefined || value === null || value === "") {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please enter a glucose value.",
                 });
             }
 
@@ -28,7 +51,7 @@ export const createReading = async (req, res, next) => {
             if(isFutureDate(date)) {
                 return res.status(400).json({
                     success: false,
-                    message : "Future dates are not allowed",
+                    message : "Date cannot be in the future.",
                 });
             }
 
@@ -42,14 +65,29 @@ export const createReading = async (req, res, next) => {
             if(!isValidReadingValue(value)) {
                 return res.status(400).json({
                     success: false,
-                    message: "Reading must be an integer between 40 and 600",
+                    message: "Value must be between 40 and 600 mg/dl.",
+                });
+            }
+
+            const readingDate = new Date(`${date}T00:00:00.000Z`);
+            const dailyReadingCount = await prisma.reading.count({
+                where: {
+                    userId: req.user.userId,
+                    date: readingDate,
+                },
+            });
+
+            if(dailyReadingCount >= 4) {
+                return res.status(400).json({
+                    success: false,
+                    message: "You can add only 4 readings per day.",
                 });
             }
 
             const reading= await prisma.reading.create({
                 data: {
                     userId: req.user.userId,
-                    date: new Date(`${date}T00:00:00.000Z`),
+                    date: readingDate,
                     slot,
                     value,
                 },
@@ -64,7 +102,7 @@ export const createReading = async (req, res, next) => {
         if(error.code === "P2002") {
             return res.status(409).json({
                 success: false,
-                message: "A reading already exists for this date and slot",
+                message: duplicateReadingMessage(req.body.slot),
             });
         }
 
@@ -133,6 +171,8 @@ export const getReadings = async (req, res, next) => {
 
 
 export const updateReading = async (req, res, next) => {
+    let conflictingSlot = req.body.slot;
+
     try{
         const {id} = req.params;
         const{date, slot, value} = req.body;
@@ -158,6 +198,7 @@ export const updateReading = async (req, res, next) => {
             });
         }
 
+        conflictingSlot = slot ?? existingReading.slot;
         const data={};
 
         if(date !== undefined){
@@ -171,7 +212,7 @@ export const updateReading = async (req, res, next) => {
             if(isFutureDate(date)) {
                 return res.status(400).json({
                     success: false,
-                    message: "Future Dates are not allowed",
+                    message: "Date cannot be in the future.",
                 });
             }
             data.date=new Date(`${date}T00:00:00.000Z`);
@@ -191,7 +232,7 @@ export const updateReading = async (req, res, next) => {
             if(!isValidReadingValue(value)) {
                 return res.status(400).json({
                     success: false,
-                    message: "Reading must be an integer between 40 and 600,",
+                    message: "Value must be between 40 and 600 mg/dl.",
                 });
             }
             
@@ -211,7 +252,7 @@ export const updateReading = async (req, res, next) => {
         if(error.code == "P2002" ) {
             return res.status(409).json ({
                 success: false,
-                message: "A reading already exists for this date and slot",
+                message: duplicateReadingMessage(conflictingSlot),
             });
         }
         next(error);
